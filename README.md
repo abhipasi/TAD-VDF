@@ -34,11 +34,11 @@ python scripts/run_experiment.py configs/A1_delayed_proposal.yaml
 
 # Publication workflow — held-out calibration + test seeds, frozen bundle
 python scripts/run_publication.py configs/A1_delayed_proposal.yaml \
-    --calib-seeds 15 --test-seeds 15
+    --calib-seeds 10 --test-seeds 15
 
-# Full publication sweep (15 calibration + 15 test seeds per config)
+# Full publication sweep (10 calibration + 15 test seeds per config)
 python scripts/run_publication.py configs/ --all \
-    --calib-seeds 15 --test-seeds 15
+    --calib-seeds 10 --test-seeds 15
 
 # Aggregate with 95% CIs and paired significance tests
 python scripts/analyze.py results_publication/
@@ -57,7 +57,7 @@ enforces held-out evaluation:
    include the attack window). Load the bundle read-only. Evaluate.
 
 The bundle is never mutated by test seeds. Recommended split:
-`--calib-seeds 15 --test-seeds 15` for a 30-seed sweep. Only test-seed
+`--calib-seeds 10 --test-seeds 15` for a 25-seed sweep. Only test-seed
 metrics are reported in the paper.
 
 Hardware speed and region assignment for each validator are derived
@@ -185,8 +185,8 @@ The paper-associated release corresponds to:
 
 - Run ID: `tad-vdf-20260718-030030`
 - Configurations: 16 (`A1–A12` and `B0–B3`)
-- Seeds per configuration: 30
-- Calibration seeds: 15
+- Seeds per configuration: 25
+- Calibration seeds: 10
 - Held-out test seeds: 15
 - Held-out summaries: 240
 - Rounds per run: 3,000
