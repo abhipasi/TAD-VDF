@@ -1,0 +1,12 @@
+TAD-VDF paper experiment
+
+Run ID: tad-vdf-20260718-030030
+Experiment configurations: 16
+Total seeds per configuration: 30
+Calibration seeds per configuration: 15
+Held-out test seeds per configuration: 15
+Held-out summary files: 240
+Rounds per experiment: 3000
+Validators per experiment: 20
+AWS region: us-east-1
+AWS instance type: c6i.2xlarge
