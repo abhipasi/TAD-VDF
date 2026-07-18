@@ -10,7 +10,7 @@ Section 4 of the paper, (c) five baseline comparators (view-change
 threshold, 3σ delay rule, EWMA change-point, Isolation Forest,
 One-Class SVM), and (d) end-to-end experiment runners for the 16
 scenarios enumerated in Section 5 (four benign and twelve adversarial,
-including the review-added A10 threshold-hugging, A11 log-tampering,
+including A10 threshold-hugging, A11 log-tampering,
 and A12 regional-partition confound).
 
 The simulator is a **complementary** artefact to the Rust simulator used
@@ -34,11 +34,11 @@ python scripts/run_experiment.py configs/A1_delayed_proposal.yaml
 
 # Publication workflow — held-out calibration + test seeds, frozen bundle
 python scripts/run_publication.py configs/A1_delayed_proposal.yaml \
-    --calib-seeds 10 --test-seeds 15
+    --calib-seeds 15 --test-seeds 15
 
-# Full publication sweep (10 calib + 15 test seeds per config)
+# Full publication sweep (15 calibration + 15 test seeds per config)
 python scripts/run_publication.py configs/ --all \
-    --calib-seeds 10 --test-seeds 15
+    --calib-seeds 15 --test-seeds 15
 
 # Aggregate with 95% CIs and paired significance tests
 python scripts/analyze.py results_publication/
@@ -57,7 +57,7 @@ enforces held-out evaluation:
    include the attack window). Load the bundle read-only. Evaluate.
 
 The bundle is never mutated by test seeds. Recommended split:
-`--calib-seeds 10 --test-seeds 15` for a 30-seed sweep. Only test-seed
+`--calib-seeds 15 --test-seeds 15` for a 30-seed sweep. Only test-seed
 metrics are reported in the paper.
 
 Hardware speed and region assignment for each validator are derived
@@ -150,7 +150,7 @@ tad-vdf/
 | §4.5 Persistence and hysteresis | `src/tad_vdf/detector.py` |
 | §4.6 Attribution | `scoring.attribute_attack_type` |
 | §5.2 Attacks A1–A9 | `src/tad_vdf/attacks.py` |
-| §5.2 Attacks A10–A12 (review) | `attacks.py` (Threshold/LogTampering/Partition) |
+| §5.2 Additional scenarios A10–A12 | `attacks.py` (Threshold/LogTampering/Partition) |
 | §5.3 Baseline comparators | `src/tad_vdf/baselines.py` |
 | §5.4 Network profiles | `src/tad_vdf/network.py` |
 | §6 Evaluation | `src/tad_vdf/metrics.py` |
@@ -179,32 +179,48 @@ Per §3.1 of the paper:
   is straightforward: subclass `Behaviour` and register in
   `ATTACK_REGISTRY`.
 
-## Performance envelope
+## Frozen publication experiment
 
-Measured on a 16 GB laptop, single core:
+The paper-associated release corresponds to:
 
-- 800-round, 10-validator smoke test: ~10 s, 220 k events, ~0.002 ms/event
-  detector overhead.
-- 3000-round, 20-validator config-scale run: ~2 min, 3.8 M events.
-- Full 16-config × 5-seed sweep: ~30-40 min on laptop; ~5 min on an 8-node
-  AWS c6i.xlarge spot fleet.
+- Run ID: `tad-vdf-20260718-030030`
+- Configurations: 16 (`A1–A12` and `B0–B3`)
+- Seeds per configuration: 30
+- Calibration seeds: 15
+- Held-out test seeds: 15
+- Held-out summaries: 240
+- Rounds per run: 3,000
+- Validators per run: 20
+- AWS region: `us-east-1`
+- AWS instance type: `c6i.2xlarge`
 
-Detector overhead is bounded by feature extraction (O(1) amortised per
-event) and dominated in wall time by the simulator itself.
+Full generated results are excluded from GitHub and will be archived
+separately in IEEE DataPort.
 
 ## Known limitations and next steps
 
 - Leader-failure signal is currently blended into D; consider making it a
   separate seventh feature for cleaner attribution.
-- Baseline comparators consume the same features TAD-VDF sees. Cleaner
-  comparison would let them consume raw event logs; that's a follow-up
-  experiment and one easily written as an additional baseline.
 - No differential-privacy or witness-corroboration primitives — the
   paper's §7 discussion of these is aspirational; the detector's
   handling of `provenance.kind` is per-event but no aggregate
   distrust weighting is implemented yet.
-- The A12 partition attack only installs partitions at the network
-  layer; more realistic partition-recovery timing is a future refinement.
+- A9 intermittent on-off manipulation is the weakest adversarial
+  scenario and performs below the strongest simple baseline on held-out
+  attribution F1.
+- A12 is treated as a regional-partition confound rather than an ordinary
+  attack. Its alerts demonstrate false attribution during correlated
+  network disruption and are analysed separately from A1-A11.
+
+## Example artifacts and publication dataset
+
+The `examples/` directory contains reduced output files for schema
+inspection and workflow testing. These files are not the complete
+experimental dataset.
+
+The complete frozen outputs, calibration artifacts, held-out summaries,
+aggregate tables, figures, manifests, and checksums will be deposited
+separately in IEEE DataPort. The dataset DOI will be added after publication.
 
 ## Citation
 
@@ -214,7 +230,7 @@ If you use this code:
 @misc{tad-vdf-2026,
   title  = {{TAD-VDF}: Runtime Detection of Timing Manipulation and
             View-Change Abuse in VDF-Paced PoS-BFT Consensus},
-  author = {Abhijeet},
+  author = {Pasi, Abhijeet A.},
   year   = {2026},
   note   = {In submission}
 }
@@ -222,4 +238,4 @@ If you use this code:
 
 ## Licence
 
-For submission review. All rights reserved.
+The source code is released under the MIT License. See `LICENSE`.
