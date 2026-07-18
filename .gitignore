@@ -1,0 +1,59 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+.aws/
+credentials
+*.pem
+*.key
+*.p12
+id_rsa
+id_ed25519
+
+# Experiment outputs
+results/
+results-*/
+results-final/
+results-merged-final/
+results-pilot*/
+figures-final/
+logs/
+*.log
+
+# Generated archives and models
+*.tar
+*.tar.gz
+*.zip
+*.pkl
+*.joblib
+
+# AWS temporary files
+cloud-init-output.log
+aws-output/
+*.instance-id
+*.private-ip
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Local smoke-test outputs
+results_smoke/
