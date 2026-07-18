@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TAD-VDF Event Schema v1.0",
+  "description": "Canonical event schema for VDF-paced BFT consensus runtime monitoring. Every simulator or deployed node MUST emit events conforming to this schema.",
+  "type": "object",
+  "required": [
+    "event_type",
+    "round",
+    "view",
+    "timestamp_mono_ms",
+    "origin_node",
+    "provenance"
+  ],
+  "properties": {
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "VDF_SEED_RELEASED",
+        "VDF_STARTED",
+        "VDF_COMPLETED",
+        "PROOF_SENT",
+        "PROOF_RECEIVED",
+        "PROPOSAL_CREATED",
+        "PROPOSAL_SENT",
+        "PROPOSAL_RECEIVED",
+        "VOTE_SENT",
+        "VOTE_RECEIVED",
+        "TIMEOUT_GENERATED",
+        "VIEW_CHANGE",
+        "COMMIT",
+        "CONFLICTING_PROPOSAL",
+        "NETWORK_CONDITION"
+      ]
+    },
+    "round": {"type": "integer", "minimum": 0},
+    "view": {"type": "integer", "minimum": 0},
+    "timestamp_mono_ms": {
+      "type": "number",
+      "description": "Monotonic clock timestamp in milliseconds. This is the authoritative time source."
+    },
+    "timestamp_wall_ms": {
+      "type": "number",
+      "description": "Wall-clock timestamp (optional). Retained for cross-node correlation only; never the sole evidence source."
+    },
+    "origin_node": {
+      "type": "string",
+      "description": "The validator ID that emitted this log record."
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["kind", "self_reported"],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["self_reported", "network_observed", "corroborated"],
+          "description": "Whether the event is reported by the subject (weaker evidence) or observed on the network (stronger evidence)."
+        },
+        "self_reported": {"type": "boolean"},
+        "witness_ids": {
+          "type": "array",
+          "items": {"type": "string"},
+          "description": "Nodes that independently observed this event (for corroboration)."
+        }
+      }
+    },
+    "attack_label": {
+      "type": "object",
+      "description": "Ground-truth labelling. Written by the simulator; must NOT be visible to the detector.",
+      "properties": {
+        "active_attack_ids": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "subject_role": {
+          "type": "string",
+          "enum": ["perpetrator", "victim", "bystander", "none"]
+        }
+      }
+    },
+    "payload": {
+      "type": "object",
+      "description": "Event-type-specific fields.",
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}
