@@ -8,10 +8,11 @@ for the TAD-VDF paper. It provides (a) a discrete-event simulator of a
 VDF-paced PoS–BFT protocol, (b) the runtime detector described in
 Section 4 of the paper, (c) five baseline comparators (view-change
 threshold, 3σ delay rule, EWMA change-point, Isolation Forest,
-One-Class SVM), and (d) end-to-end experiment runners for the 16
-scenarios enumerated in Section 5 (four benign and twelve adversarial,
-including A10 threshold-hugging, A11 log-tampering,
-and A12 regional-partition confound).
+One-Class SVM), and (d) end-to-end experiment runners for the 15
+reported scenarios in Section 5 (four benign and eleven adversarial,
+including A10 threshold-hugging and A11 log-tampering). A12 is retained
+only as an exploratory regional-partition confound and is excluded from
+the paper's quantitative evaluation.
 
 The simulator is a **complementary** artefact to the Rust simulator used
 for the IEEE Access and IET Blockchain papers; it is Python-based to
@@ -109,7 +110,7 @@ tad-vdf/
 │   ├── events.py                 # Event, Provenance, AttackLabel dataclasses
 │   ├── config.py                 # Typed configs, YAML loader
 │   ├── network.py                # LAN / geo_aws / adverse delay models
-│   ├── attacks.py                # Attacks A1–A12 as composable behaviours
+│   ├── attacks.py                # A1–A11 plus exploratory A12 behaviours
 │   ├── validator.py              # Validator state
 │   ├── simulator.py              # Discrete-event VDF-paced BFT engine
 │   ├── baseline_profiler.py      # Robust median/MAD baseline profiler
@@ -119,7 +120,8 @@ tad-vdf/
 │   ├── baselines.py              # Five comparator detectors
 │   ├── metrics.py                # Evaluation (P/R/F1/PR-AUC/attribution)
 │   └── runner.py                 # Experiment orchestration
-├── configs/                      # 16 experiment YAMLs (B0–B3, A1–A12)
+├── configs/                      # 15 reported YAMLs: A1–A11 and B0–B3
+│   └── exploratory/               # Unreported exploratory configurations
 ├── scripts/                      # CLI runners and diagnostics
 ├── aws/                          # EC2 spot-fleet deployment
 └── tests/                        # Pytest integration tests
@@ -150,7 +152,8 @@ tad-vdf/
 | §4.5 Persistence and hysteresis | `src/tad_vdf/detector.py` |
 | §4.6 Attribution | `scoring.attribute_attack_type` |
 | §5.2 Attacks A1–A9 | `src/tad_vdf/attacks.py` |
-| §5.2 Additional scenarios A10–A12 | `attacks.py` (Threshold/LogTampering/Partition) |
+| §5.2 Additional scenarios A10–A11 | `attacks.py` (Threshold/LogTampering) |
+| Exploratory regional partition | `configs/exploratory/A12_partition_confound.yaml` |
 | §5.3 Baseline comparators | `src/tad_vdf/baselines.py` |
 | §5.4 Network profiles | `src/tad_vdf/network.py` |
 | §6 Evaluation | `src/tad_vdf/metrics.py` |
@@ -184,11 +187,12 @@ Per §3.1 of the paper:
 The paper-associated release corresponds to:
 
 - Run ID: `tad-vdf-20260718-030030`
-- Configurations: 16 (`A1–A12` and `B0–B3`)
+- Reported configurations: 15 (`A1–A11` and `B0–B3`)
 - Seeds per configuration: 25
 - Calibration seeds: 10
 - Held-out test seeds: 15
-- Held-out summaries: 240
+- Held-out summaries: 225
+- Total reported runs: 375
 - Rounds per run: 3,000
 - Validators per run: 20
 - AWS region: `us-east-1`
@@ -208,9 +212,10 @@ separately in IEEE DataPort.
 - A9 intermittent on-off manipulation is the weakest adversarial
   scenario and performs below the strongest simple baseline on held-out
   attribution F1.
-- A12 is treated as a regional-partition confound rather than an ordinary
-  attack. Its alerts demonstrate false attribution during correlated
-  network disruption and are analysed separately from A1-A11.
+- Regional network partitions are not evaluated quantitatively in the
+  paper. A12 is retained only as an exploratory configuration because
+  correlated infrastructure failures may resemble coordinated timing
+  manipulation without topology or network-health corroboration.
 
 ## Example artifacts and publication dataset
 

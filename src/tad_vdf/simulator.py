@@ -151,15 +151,28 @@ class Simulator:
                                                self._attack_ctx)
             else:
                 v.behaviour = build_behaviour("none", None)
-        # A12 is a network-level attack: install partition effects now.
+        # A12 is a network-level attack that is window-gated. The behaviour
+        # instance persists on the Simulator and is applied/cleared per round
+        # via _tick_network_attacks(); see _advance_round.
+        self._network_attack: object | None = None
         if self.cfg.attack.attack_id == "A12":
-            beh = build_behaviour("A12", self._attack_ctx)
-            if hasattr(beh, "install_network_effects"):
-                beh.install_network_effects(self)  # type: ignore[attr-defined]
+            self._network_attack = build_behaviour("A12", self._attack_ctx)
         # Crash-fault targets (B3): mark validators for crash at onset.
         if self.cfg.attack.attack_id == "B3_crash":
             for vid in target_ids:
                 self.validators[vid].crash_at_round = self.cfg.attack.onset_round
+
+    def _tick_network_attacks(self, round_id: int) -> None:
+        """Called once per round transition. Applies or clears any network-
+        level attack (currently just A12) based on the attack's active window.
+        The call is idempotent — repeated applications during the active
+        window do not accumulate topology changes, and repeated clears after
+        the window are safe."""
+        if self._network_attack is None:
+            return
+        # Uses the attack's own single-source-of-truth window check.
+        if hasattr(self._network_attack, "maybe_apply_or_clear"):
+            self._network_attack.maybe_apply_or_clear(self, round_id)  # type: ignore[attr-defined]
 
     # ------------------------------------------------------------------
     # Event scheduling
@@ -210,6 +223,9 @@ class Simulator:
     def _start_round(self) -> None:
         self._round_epoch += 1
         epoch = self._round_epoch
+        # Apply / clear network-level attacks (A12) based on the attack window.
+        # Called before any events fire so blocks correctly gate this round.
+        self._tick_network_attacks(self._current_round)
         for v in self.validators.values():
             v.maybe_crash(self._current_round)
         self._vdf_completions_this_round = []

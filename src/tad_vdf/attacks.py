@@ -218,17 +218,79 @@ class LogTamperingAttack(Behaviour):
 # ---------- A12: Regional partition confound (review addition) ----------
 
 class RegionalPartitionAttack(Behaviour):
-    """Simulates a benign partition running concurrently with a small
-    attack elsewhere. Applied at the network layer via Simulator."""
+    """Simulates a benign regional partition that is active only during the
+    configured window [onset_round, onset_round + duration_rounds).
+
+    Design points:
+      - apply(sim) installs partition blocks idempotently.
+      - clear(sim) removes exactly the blocks installed by apply, leaving any
+        pre-existing blocks (from other mechanisms) untouched.
+      - The Simulator calls maybe_apply_or_clear(sim, round_id) at each round
+        transition; this is the single authoritative window check.
+    """
     name = "A12_partition_confound"
 
-    def install_network_effects(self, sim: "Simulator") -> None:
-        target_region = self.ctx.params.get("partition_region", "ap-south-1")
+    def __init__(self, ctx=None):
+        super().__init__(ctx)
+        # Blocks this instance installed. Kept separate from any pre-existing
+        # entries in sim.network.temporary_blocks so clear() is exact.
+        self._installed_blocks: set[tuple[str, str]] = set()
+        self._is_currently_applied: bool = False
+
+    def _target_region(self) -> str:
+        return self.ctx.params.get("partition_region", "ap-south-1") \
+            if self.ctx is not None else "ap-south-1"
+
+    def _compute_partition_pairs(self, sim: "Simulator") -> set[tuple[str, str]]:
+        """Deterministically compute the set of (src, dst) pairs that
+        constitute the partition. Idempotent: computes only the pair set."""
+        target_region = self._target_region()
+        pairs: set[tuple[str, str]] = set()
         for vid, region in sim.network.regions.items():
             if region == target_region:
                 for other_vid, other_region in sim.network.regions.items():
                     if other_region != target_region:
-                        sim.network.temporary_blocks.add((vid, other_vid))
+                        pairs.add((vid, other_vid))
+        return pairs
+
+    def apply(self, sim: "Simulator") -> None:
+        """Install partition blocks. Idempotent: repeated calls do not
+        accumulate additional entries."""
+        if self._is_currently_applied:
+            return
+        pairs = self._compute_partition_pairs(sim)
+        # Only track pairs we actually add (avoid stealing pre-existing ones).
+        for pair in pairs:
+            if pair not in sim.network.temporary_blocks:
+                sim.network.temporary_blocks.add(pair)
+                self._installed_blocks.add(pair)
+        self._is_currently_applied = True
+
+    def clear(self, sim: "Simulator") -> None:
+        """Remove exactly the blocks this instance installed. Idempotent:
+        repeated calls are safe."""
+        if not self._is_currently_applied:
+            return
+        for pair in self._installed_blocks:
+            sim.network.temporary_blocks.discard(pair)
+        self._installed_blocks.clear()
+        self._is_currently_applied = False
+
+    def maybe_apply_or_clear(self, sim: "Simulator", round_id: int) -> None:
+        """Single authoritative window check called by the Simulator once per
+        round transition. Uses AttackContext.is_active as the ground truth."""
+        if self.ctx is None:
+            return
+        if self.ctx.is_active(round_id):
+            self.apply(sim)
+        else:
+            self.clear(sim)
+
+    # Preserved for backwards compatibility with any external callers, but
+    # NOT used by the Simulator any more. Emits nothing.
+    def install_network_effects(self, sim: "Simulator") -> None:  # pragma: no cover
+        # Deliberate no-op: window-gated apply/clear replaces one-shot install.
+        return
 
 
 ATTACK_REGISTRY: dict[str, type[Behaviour]] = {

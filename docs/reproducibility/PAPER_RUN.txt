@@ -1,11 +1,15 @@
-TAD-VDF paper experiment
+TAD-VDF V4 paper experiment
 
 Run ID: tad-vdf-20260718-030030
-Experiment configurations: 16
-Total seeds per configuration: 25
-Calibration seeds per configuration: 10
-Held-out test seeds per configuration: 15
-Held-out summary files: 240
+Reported experiment configurations: 15
+Adversarial configurations: 11 (A1-A11)
+Benign configurations: 4 (B0-B3)
+Exploratory configurations excluded from paper results: A12
+Total seeds per reported configuration: 25
+Calibration seeds per reported configuration: 10
+Held-out test seeds per reported configuration: 15
+Held-out summary files: 225
+Total reported runs: 375
 Rounds per experiment: 3000
 Validators per experiment: 20
 AWS region: us-east-1
