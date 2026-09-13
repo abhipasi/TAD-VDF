@@ -164,6 +164,7 @@ class MixedAttack(Behaviour):
     def proposal_send_delay_ms(self, round_): return self._delay.proposal_send_delay_ms(round_)
     def should_send_to(self, round_, dst): return self._selective.should_send_to(round_, dst)
     def timeout_offset_ms(self, round_, b): return self._timeout.timeout_offset_ms(round_, b)
+    def early_timeout_ms(self, round_, b): return self._timeout.early_timeout_ms(round_, b)
 
 
 # ---------- A9: On/off adaptive attack ----------
@@ -307,7 +308,7 @@ ATTACK_REGISTRY: dict[str, type[Behaviour]] = {
     "A10": ThresholdHuggingAttack,
     "A11": LogTamperingAttack,
     "A12": RegionalPartitionAttack,
-}
+	}
 
 
 def build_behaviour(attack_id: str, ctx: AttackContext | None) -> Behaviour:

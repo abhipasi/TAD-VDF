@@ -1,0 +1,3 @@
+scenario,labelling,mean_F1,mean_precision,mean_recall,mean_positive_rounds
+A9_onoff,configuration-window,0.5250737463126844,1.0,0.3559999999999999,1000.0
+A9_onoff,hook-active (deterministic from YAML),0.4178082191780821,0.5140449438202247,0.35192307692307695,520.0

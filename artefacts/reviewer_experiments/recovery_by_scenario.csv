@@ -1,0 +1,12 @@
+scenario,n_seeds,n_seeds_censored,mean_recovery_time_rounds_uncensored,max_recovery_time_rounds_uncensored,mean_max_post_window_score,mean_post_window_alert_records,mean_latest_high_critical_alert_round,note
+A10_threshold_hugging,15,0,104.0,104.0,0.20754716981132065,104.0,2603.0,
+A11_log_tampering,15,0,60.733333333333334,63.0,0.21927830972514253,60.733333333333334,2559.733333333333,
+A1_delayed_proposal,15,0,104.0,104.0,0.20754716981132065,104.0,2603.0,
+A2_selective_propagation,15,15,,,0.5566037735849055,928.7333333333333,2999.0,>499 rounds; not recovered within observation horizon
+A3_timeout_triggering,15,0,38.4,42.0,0.2144522505649444,26.066666666666666,2525.0666666666666,
+A4_viewchange_coord,15,1,39.0,41.0,0.2286944605627289,77.73333333333333,2525.733333333333,
+A5_early_proof,15,0,60.8,63.0,0.21516194415805676,60.8,2559.8,
+A6_fork_warning,15,15,,,0.2641868082287575,500.0,2999.0,>499 rounds; not recovered within observation horizon
+A7_leader_starvation,15,15,,,0.5566037735849055,1431.8666666666666,2999.0,>499 rounds; not recovered within observation horizon
+A8_mixed,15,15,,,0.513119496855346,528.3333333333334,2999.0,>499 rounds; not recovered within observation horizon
+A9_onoff,15,0,0.0,0.0,0.06036011726102778,0.0,2434.0,

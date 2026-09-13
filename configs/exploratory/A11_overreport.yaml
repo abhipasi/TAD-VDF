@@ -1,0 +1,44 @@
+attack:
+  attack_id: A11
+  duration_rounds: 1000
+  onset_round: 1500
+  params:
+    tamper_factor: 1.3
+  target_validators:
+  - v007
+detector:
+  baseline_update_hysteresis: 100
+  lambda_round: 0.5
+  persistence_k: 3
+  threshold_quantiles:
+    critical: 0.999
+    high: 0.99
+    suspicious: 0.95
+  weights:
+    D: 0.22
+    E: 0.22
+    F: 0.25
+    L: 0.0
+    T: 0.22
+    V: 0.15
+  window_long: 500
+  window_short: 50
+experiment_id: A11_overreport
+n_rounds: 3000
+n_seeds: 30
+network:
+  jitter_ms: 5.0
+  packet_loss: 0.0
+  profile: geo_aws
+output_dir: results
+protocol:
+  clock_skew_ms: 5.0
+  round_timeout_ms: 3000.0
+  vdf_target_ms: 1000.0
+seed: 42
+validators:
+  hw_speed_mean: 1.0
+  hw_speed_std: 0.05
+  n_validators: 20
+  stake_distribution: uniform
+warmup_rounds: 500

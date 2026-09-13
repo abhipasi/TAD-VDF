@@ -1,0 +1,4 @@
+scenario,n_seeds,mean_seed_FAP,FAP_95pct_CI_low,FAP_95pct_CI_high,max_false_alerts_on_one_honest_across_seeds,mean_top1_investigation_precision,mean_top3_investigation_recall
+A2_selective_propagation,15,0.0,0.0,0.0,0,1.0,0.9717333333333332
+A6_fork_warning,15,0.0,0.0,0.0,0,1.0,0.9578666666666665
+A8_mixed,15,0.0,0.0,0.0,0,1.0,0.9747333333333332
