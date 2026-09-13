@@ -14,8 +14,8 @@ from dataclasses import dataclass
 from .config import NetworkConfig
 
 
-# Approximate median RTT (ms) between AWS regions, as used in the IJCNA
-# testbed. Round-trip; one-way is half.
+# Approximate median RTT (ms) between AWS regions, derived from public
+# AWS latency measurements. Round-trip; one-way is half.
 AWS_RTT_MS: dict[tuple[str, str], float] = {
     ("us-east-1", "us-east-1"): 2.0,
     ("us-east-1", "eu-west-1"): 76.0,

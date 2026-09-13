@@ -165,7 +165,11 @@ class FeatureExtractor:
             if elapsed is None:
                 return
             med, mad = self.profiler.expected_vdf_time(vid, self._current_profile)
-            # Negative deviation = suspiciously fast
+            # deviation = median - observed, so FAST completions score high.
+            # NOTE: elapsed_ms is SELF-REPORTED by the evaluating validator.
+            # There is no observer-side measurement to check it against, so
+            # an adversary that evaluates fast and over-reports would not be
+            # detected by E. See A11 and the paper's limitations section.
             deviation = med - float(elapsed)
             self._vdf_deviations[vid].append(deviation)
 

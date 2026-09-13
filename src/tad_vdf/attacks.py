@@ -191,7 +191,12 @@ class OnOffAttack(Behaviour):
 # ---------- A10: Threshold-hugging (review addition) ----------
 
 class ThresholdHuggingAttack(Behaviour):
-    """Permanent low-intensity attack calibrated to stay below alert threshold."""
+    """Permanent low-intensity chronic delay.
+
+    Whether it evades detection depends on delay_fraction. The configured
+    0.15 does NOT evade (F1 0.927); the evasion sweep locates the
+    boundary below 0.008. See results-evasion/.
+    """
     name = "A10_threshold_hugging"
 
     def proposal_send_delay_ms(self, round_: int) -> float:

@@ -52,7 +52,7 @@ Publication-quality results come from `scripts/run_publication.py`, which
 enforces held-out evaluation:
 
 1. **Calibration phase**: run simulator on `--calib-seeds` benign-only
-   seeds. Fit TAD-VDF thresholds, weights, baseline profile, and all
+   seeds. Fit TAD-VDF thresholds, baseline profile, and all
    comparator ML models. Serialise as a `CalibrationBundle` to disk.
 2. **Test phase**: run simulator on separate `--test-seeds` (which
    include the attack window). Load the bundle read-only. Evaluate.
