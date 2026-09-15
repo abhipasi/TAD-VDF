@@ -340,7 +340,7 @@ def _make_timeline_plots(input_dir: Path, output_dir: Path,
     ATTACKERS_BY_SCEN = {
         "A2_selective_propagation": {"v007"},
         "A6_fork_warning": {"v007"},
-        "A7_leader_starvation": set(),  # A7 has no perpetrator
+        "A7_leader_starvation": {"v003", "v011"},
         "A8_mixed": {"v007"},
     }
 

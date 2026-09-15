@@ -27,6 +27,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 sns.set_theme(style="whitegrid", context="paper", font_scale=1.1)
 
 
+
+def _sid(name):
+    """Bare scenario identifier: 'A6_fork_warning' -> 'A6'."""
+    return name.split("_")[0]
+
+
+def _sort_key(name):
+    """Benign first, then attacks in numerical order (A2 before A10)."""
+    sid = _sid(name)
+    prefix = sid[0] if sid else "Z"
+    try:
+        num = int(sid[1:])
+    except ValueError:
+        num = 999
+    return (0 if prefix == "B" else 1, num, name)
+
 def _load_all(results_dir: Path) -> list[dict]:
     entries = []
     for p in results_dir.rglob("summary.json"):
@@ -64,14 +80,19 @@ def fig_detection_delay(entries: list[dict], out_dir: Path) -> None:
         d = e["tad_vdf"].get("detection_delay_rounds")
         if d is None:
             continue
-        rows.append({"config": e["experiment_id"], "delay": d})
+        sid = _sid(e["experiment_id"])
+        if sid == "A12":          # excluded confound, not an attack
+            continue
+        rows.append({"config": sid, "delay": d})
     if not rows:
         return
     df = pd.DataFrame(rows)
     plt.figure(figsize=(9, 4.5))
-    order = sorted(df["config"].unique())
+    order = sorted(df["config"].unique(),
+                   key=lambda c: (0 if c.startswith("B") else 1,
+                                  int(c[1:]) if c[1:].isdigit() else 999))
     sns.boxplot(data=df, x="config", y="delay", order=order)
-    plt.xticks(rotation=45, ha="right")
+    plt.xticks(rotation=0, ha="center")
     plt.ylabel("Detection delay (rounds)")
     plt.xlabel("")
     plt.title("Time to first high/critical alert after attack onset")

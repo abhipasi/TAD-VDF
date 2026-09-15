@@ -58,6 +58,42 @@ plt.rcParams.update({
 FALLBACK_THRESHOLDS = {"suspicious": 0.10, "high": 0.20, "critical": 0.35}
 
 
+
+SCENARIO_LABELS = {
+    "A1": "A1 Delayed proposal",
+    "A2": "A2 Selective propagation",
+    "A3": "A3 Spurious timeout",
+    "A4": "A4 Coordinated timeout",
+    "A5": "A5 VDF speedup",
+    "A6": "A6 Equivocation",
+    "A7": "A7 Leader starvation",
+    "A8": "A8 Composition",
+    "A9": "A9 On-off",
+    "A10": "A10 Chronic delay",
+    "A11": "A11 Measurement-path manipulation",
+    "A12": "A12 Partition confound (diagnostic)",
+    "B0": "B0 Normal",
+    "B1": "B1 Geographic latency",
+    "B2": "B2 Jitter",
+    "B3": "B3 Crash faults",
+}
+
+
+
+
+_SCEN_LEGEND = {
+    "A1_delayed_proposal": "A1 Delayed proposal",
+    "A9_onoff": "A9 On-off",
+}
+
+def _sid(name):
+    """Bare scenario identifier, e.g. 'A6_fork_warning' -> 'A6'."""
+    return name.split("_")[0]
+
+def _short(name):
+    """Current scenario label from a result-directory name."""
+    return SCENARIO_LABELS.get(name.split("_")[0], name.replace("_", " "))
+
 def load_thresholds(results: Path, scenario: str) -> tuple[dict, str]:
     """Prefer the saved calibration bundle; fall back to documented floors."""
     meta = results / scenario / "_calibration_bundle" / "meta.json"
@@ -106,7 +142,7 @@ def fig_timeline(results: Path, out: Path, scenario: str, seed: str,
         pts = scores[attacker]
         ax.plot([r for r, _ in pts], [s for _, s in pts],
                 color="#1f4e79", lw=0.9, zorder=3,
-                label=f"attacker ({attacker})")
+                label=f"representative attacker ({attacker})")
 
     styles = {"suspicious": (":", "#888888"),
               "high": ("--", "#c0392b"),
@@ -151,15 +187,20 @@ def fig_ablation(sens: Path, out: Path, baseline: dict[str, float]) -> None:
 
     x = range(len(feats))
     fig, ax = plt.subplots(figsize=(COL_W, 2.1))
-    ax.bar([i - 0.2 for i in x], full, 0.4, label="all features",
+    ax.bar([i - 0.21 for i in x], full, 0.38, label="all features",
            color="#1f4e79")
-    ax.bar([i + 0.2 for i in x], removed, 0.4, label="feature removed",
-           color="#c0392b")
+    ax.bar([i + 0.21 for i in x], removed, 0.38, label="feature removed",
+           color="#c0392b", edgecolor="black", linewidth=0.4)
+    for i, val in enumerate(removed):
+        ax.annotate(f"{val:.3f}", (i + 0.21, val), ha="center", va="bottom",
+                    fontsize=6, xytext=(0, 2), textcoords="offset points")
     ax.set_xticks(list(x))
     ax.set_xticklabels([f"−{f}" for f in feats])
     ax.set_ylabel("F1")
     ax.set_ylim(0, 1.05)
-    ax.legend(loc="upper right")
+    ax.set_ylim(0, 1.0)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01),
+              ncol=2, frameon=False)
     fig.savefig(out / "fig_ablation.pdf")
     plt.close(fig)
     for f, a, b in zip(feats, full, removed):
@@ -185,7 +226,7 @@ def fig_floors(sens: Path, out: Path) -> None:
     for scen, d in sorted(by_scen.items()):
         ys = [d.get(lbl) for lbl in order]
         ax.plot(range(len(order)), ys, marker="o", ms=4, lw=1,
-                label=scen.replace("_", " "))
+                label=_SCEN_LEGEND.get(scen, scen.replace("_", " ")))
     ax.set_xticks(range(len(order)))
     ax.set_xticklabels(["−20%", "default", "+20%"])
     ax.set_xlabel("Threshold floor scaling")
@@ -274,12 +315,15 @@ def fig_f1(results: Path, out: Path, drop: set[str]) -> None:
               for s in scen]
         ax.bar(xs, ys, width, yerr=es, capsize=1.2,
                error_kw={"lw": 0.5}, label=LABELS.get(det, det))
+    n_benign = sum(1 for s in scen if s.startswith("B"))
+    if 0 < n_benign < len(scen):
+        ax.axvline(n_benign - 0.5, color="0.55", lw=0.7, ls="--", zorder=0)
     ax.set_xticks(range(len(scen)))
-    ax.set_xticklabels([s.replace("_", " ") for s in scen],
-                       rotation=45, ha="right")
+    ax.set_xticklabels([_sid(s) for s in scen], rotation=0, ha="center")
     ax.set_ylabel("F1")
-    ax.set_ylim(0, 1.05)
-    ax.legend(loc="upper left", ncol=5)
+    ax.set_ylim(0, 1.0)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01),
+              ncol=5, frameon=False)
     fig.savefig(out / "fig_f1_by_scenario_v2.pdf")
     plt.close(fig)
     print(f"  plotted {len(scen)} scenarios x {n} detectors; dropped {sorted(drop)}")

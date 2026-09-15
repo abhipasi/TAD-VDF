@@ -34,7 +34,7 @@ PERPETRATORS = {
     "A4_viewchange_coord": {"v005", "v009", "v014"},
     "A5_early_proof": {"v007"},
     "A6_fork_warning": {"v007"},
-    "A7_leader_starvation": set(),          # A7 has no perpetrator
+    "A7_leader_starvation": {"v003", "v011"},
     "A8_mixed": {"v007"},
     "A9_onoff": {"v007"},
     "A10_threshold_hugging": {"v007"},

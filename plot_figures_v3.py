@@ -41,6 +41,14 @@ plt.rcParams.update({
 NAVY, RED, GREY = "#1f4e79", "#c0392b", "#7f8c8d"
 
 
+
+# Manual label offsets in points, to separate the cluster at high
+# attribution and low false-alarm rate. Presentation only.
+_LABEL_OFFSETS = {
+    "A1": (5, -10), "A2": (-18, -10), "A3": (-8, 6), "A5": (4, 5),
+    "A6": (-22, -9), "A7": (5, 4), "A8": (-20, 4), "A9": (6, 3),
+}
+
 def _key(name: str) -> tuple:
     """Benign first, then attacks in numerical order."""
     p = name[0]
@@ -51,11 +59,30 @@ def _key(name: str) -> tuple:
     return (0 if p == "B" else 1, n, name)
 
 
-def _short(name: str) -> str:
-    parts = name.split("_", 1)
-    return f"{parts[0]} {parts[1].replace('_', ' ')}" if len(parts) > 1 else name
+
+SCENARIO_LABELS = {
+    "A1": "A1 Delayed proposal",
+    "A2": "A2 Selective propagation",
+    "A3": "A3 Spurious timeout",
+    "A4": "A4 Coordinated timeout",
+    "A5": "A5 VDF speedup",
+    "A6": "A6 Equivocation",
+    "A7": "A7 Leader starvation",
+    "A8": "A8 Composition",
+    "A9": "A9 On-off",
+    "A10": "A10 Chronic delay",
+    "A11": "A11 Measurement-path manipulation",
+    "A12": "A12 Partition confound (diagnostic)",
+    "B0": "B0 Normal",
+    "B1": "B1 Geographic latency",
+    "B2": "B2 Jitter",
+    "B3": "B3 Crash faults",
+}
 
 
+def _short(name):
+    """Current scenario label from a result-directory name."""
+    return SCENARIO_LABELS.get(name.split("_")[0], name.replace("_", " "))
 def load(metrics_dir: Path) -> list[dict]:
     path = metrics_dir / "cross_calibration_metrics.csv"
     if not path.exists():
@@ -83,7 +110,7 @@ def fig_attribution(rows: list[dict], out: Path) -> None:
     as the correct absence of a target.
     """
     att = [r for r in rows if r["scenario"].startswith("A")]
-    names = [_short(r["scenario"]) for r in att]
+    names = [r["scenario"].split("_")[0] for r in att]
     t1 = [_f(r, "crosscal_mean_top1_attribution") or 0.0 for r in att]
     t3 = [_f(r, "crosscal_mean_top3_attribution") or 0.0 for r in att]
 
@@ -92,7 +119,7 @@ def fig_attribution(rows: list[dict], out: Path) -> None:
     ax.bar([i - 0.2 for i in x], t1, 0.4, label="top-1", color=NAVY)
     ax.bar([i + 0.2 for i in x], t3, 0.4, label="top-3", color=GREY)
     ax.set_xticks(list(x))
-    ax.set_xticklabels(names, rotation=45, ha="right")
+    ax.set_xticklabels(names, rotation=0, ha="center")
     ax.set_ylabel("Attribution accuracy")
     ax.set_ylim(0, 1.05)
     ax.axhline(0.95, ls=":", lw=0.7, color=RED)
@@ -108,7 +135,7 @@ def fig_crosscal(rows: list[dict], out: Path) -> None:
     att = [r for r in rows
            if r["scenario"].startswith("A")
            and _f(r, "crosscal_mean_f1") is not None]
-    names = [_short(r["scenario"]) for r in att]
+    names = [r["scenario"].split("_")[0] for r in att]
     a = [_f(r, "original_mean_f1") for r in att]
     b = [_f(r, "crosscal_mean_f1") for r in att]
 
@@ -119,7 +146,7 @@ def fig_crosscal(rows: list[dict], out: Path) -> None:
     ax.bar([i + 0.2 for i in x], b, 0.4, label="common B0 calibration",
            color=RED)
     ax.set_xticks(list(x))
-    ax.set_xticklabels(names, rotation=45, ha="right")
+    ax.set_xticklabels(names, rotation=0, ha="center")
     ax.set_ylabel("F1")
     ax.set_ylim(0, 1.05)
     ax.legend(loc="lower left")
@@ -140,12 +167,31 @@ def fig_tradeoff(rows: list[dict], out: Path) -> None:
            if r["scenario"].startswith("A")
            and _f(r, "crosscal_mean_far_alert") is not None]
     fig, ax = plt.subplots(figsize=(COL_W, 2.6))
+    from collections import defaultdict
+    groups = defaultdict(list)
     for r in att:
         far = _f(r, "crosscal_mean_far_alert")
         t1 = _f(r, "crosscal_mean_top1_attribution")
+        groups[(round(far, 3), round(t1, 3))].append(
+            r["scenario"].split("_")[0])
+    for (far, t1), ids in groups.items():
+        ids.sort(key=lambda s: int(s[1:]))
         ax.scatter(far, t1, s=26, color=NAVY, zorder=3)
-        ax.annotate(r["scenario"].split("_")[0], (far, t1),
-                    textcoords="offset points", xytext=(4, 3), fontsize=6)
+        if len(ids) == 1:
+            ax.annotate(ids[0], (far, t1), textcoords="offset points",
+                        xytext=_LABEL_OFFSETS.get(ids[0], (5, 5)), fontsize=6)
+        else:
+            # Coincident points: fan the labels out and draw leader lines
+            # so each identifier is individually readable.
+            fan = [(-13, 9), (11, 9), (-13, -13), (11, -13)]
+            for k, sid in enumerate(ids):
+                ax.annotate(sid, (far, t1), textcoords="offset points",
+                            xytext=fan[k % len(fan)], fontsize=6,
+                            arrowprops=dict(arrowstyle="-", lw=0.35,
+                                            color="0.45", shrinkA=0,
+                                            shrinkB=2))
+    for r in []:
+        far = t1 = 0
     ax.set_xlabel("Alert-level false alarm rate")
     ax.set_ylabel("Top-1 attribution accuracy")
     ax.set_xlim(-0.03, 0.45)

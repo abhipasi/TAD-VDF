@@ -55,7 +55,7 @@ PERPETRATOR_SCENARIOS = [
     "A1_delayed_proposal", "A2_selective_propagation", "A3_timeout_triggering",
     "A4_viewchange_coord", "A5_early_proof", "A6_fork_warning",
     "A8_mixed", "A9_onoff", "A10_threshold_hugging", "A11_log_tampering",
-]  # A7 excluded (victim scenario), A12 excluded (exploratory)
+]  # A12 excluded (exploratory)
 
 
 def parse_args() -> argparse.Namespace:
