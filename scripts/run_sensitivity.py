@@ -24,6 +24,7 @@ SCENARIOS_FOR_VARIANT = {
     "ablate_T":  ["A3_timeout_triggering.yaml"],
     "floors":    ["A1_delayed_proposal.yaml", "A9_onoff.yaml"],
     "benign":    ["B1_geo_latency.yaml", "B2_jitter.yaml"],
+    "K":         ["A1_delayed_proposal.yaml", "A9_onoff.yaml"],
 }
  
  
@@ -65,6 +66,12 @@ def load_yaml_config(yaml_path: Path,
     )
  
  
+def _detector_with_k(det, k: int):
+    """DetectorConfig with persistence_k overridden. The calibration
+    bundle is unaffected: K is applied at alert time, not during
+    baseline fitting."""
+    return replace(det, persistence_k=k)
+
 def _weights_with_feature_removed(w: Weights, feature: str) -> Weights:
     d = w.as_dict()
     if feature not in d:
@@ -93,6 +100,13 @@ def _thresholds_with_floor_factor(t: Thresholds, factor: float,
  
 def build_variant_configs() -> list[dict]:
     variants = []
+    for _k in (1, 3, 5):
+        variants.append({
+            "class": "K", "label": f"K={_k}",
+            "scenarios": SCENARIOS_FOR_VARIANT["K"],
+            "patch_weights": None, "patch_thresholds": None,
+            "patch_detector": (lambda d, k=_k: _detector_with_k(d, k)),
+        })
  
     for feat in ["D", "V", "E", "F", "T"]:
         variants.append({
@@ -180,6 +194,9 @@ def main() -> int:
             var_id = f"{base_cfg.experiment_id}__{variant['class']}__" \
                      f"{variant['label']}".replace(" ", "_")
             var_cfg = replace(base_cfg, experiment_id=var_id)
+            if variant.get("patch_detector"):
+                var_cfg = replace(var_cfg,
+                    detector=variant["patch_detector"](var_cfg.detector))
  
             print(f"    × {base_cfg.experiment_id}")
             t0 = time.perf_counter()
