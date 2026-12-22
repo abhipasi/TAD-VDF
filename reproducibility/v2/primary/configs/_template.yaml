@@ -1,0 +1,43 @@
+# Template for TAD-VDF experiment configs.
+# See src/tad_vdf/config.py for authoritative field docs.
+
+experiment_id: "TEMPLATE"
+n_rounds: 3000
+warmup_rounds: 500
+seed: 42
+n_seeds: 5
+output_dir: "results"
+
+network:
+  profile: geo_aws          # 'lan' | 'geo_aws' | 'adverse'
+  jitter_ms: 5.0
+  packet_loss: 0.0
+
+protocol:
+  vdf_target_ms: 1000.0
+  round_timeout_ms: 3000.0
+  view_change_timeout_ms: 5000.0
+  clock_skew_ms: 5.0
+
+validators:
+  n_validators: 20
+  stake_distribution: uniform  # 'uniform' | 'zipf' | 'whale'
+  hw_speed_mean: 1.0
+  hw_speed_std: 0.05
+
+attack:
+  attack_id: "none"          # 'none' | 'A1'..'A12' | 'B3_crash'
+  target_validators: []
+  onset_round: 1500
+  duration_rounds: 1000
+  params: {}
+
+detector:
+  window_short: 50
+  window_long: 500
+  persistence_k: 3
+  lambda_round: 0.5
+  weights: {D: 0.20, V: 0.15, E: 0.15, F: 0.10, T: 0.20, L: 0.20}
+  threshold_quantiles: {suspicious: 0.95, high: 0.99, critical: 0.999}
+  baseline_update_hysteresis: 100
+  learn_weights: false
