@@ -1,18 +1,16 @@
 cff-version: 1.2.0
-message: "If you use TAD-VDF, please cite the software and associated research paper."
-title: "TAD-VDF: Runtime Timing-Anomaly Detection for VDF-Paced PoS-BFT Consensus"
+message: "Please cite this version of the TAD-VDF research software when using the archived results."
+title: "TAD-VDF: Runtime Detection of Timing Manipulation and View-Change Abuse in VDF-Paced Proof-of-Stake BFT Consensus"
 type: software
 authors:
   - family-names: "Pasi"
     given-names: "Abhijeet A."
-version: "1.0.0"
-date-released: "2026-07-18"
-license: "MIT"
+    orcid: "https://orcid.org/0009-0002-0841-573X"
+version: "2.0.0-paper"
+repository-code: "https://github.com/abhipasi/TAD-VDF"
+license: MIT
 keywords:
   - blockchain consensus
-  - proof of stake
-  - verifiable delay function
-  - Byzantine fault tolerance
+  - verifiable delay functions
+  - validator attribution
   - anomaly detection
-  - timing manipulation
-  - view-change abuse
